@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Accounts Shop</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #2b5876, #4e4376);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .balance-card {
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .balance-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2b5876;
+        }
+        .deposit-btn {
+            background: #2b5876;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .account-card {
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--tg-theme-hint-color, #e0e0e0);
+        }
+        .account-country {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .account-phone {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #666);
+            margin: 5px 0;
+        }
+        .account-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2b5876;
+        }
+        .buy-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-weight: bold;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--tg-theme-hint-color, #999);
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0 10px;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--tg-theme-secondary-bg-color, #ffffff);
+            border-top: 1px solid var(--tg-theme-hint-color, #e0e0e0);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+        }
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 8px;
+            flex: 1;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+        .nav-item.active {
+            background: var(--tg-theme-button-color, #2b5876);
+            color: var(--tg-theme-button-text-color, white);
+        }
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        .filter-btn {
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background: #2b5876;
+            color: white;
+        }
+        .support-btn {
+            background: #4e4376;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            font-weight: bold;
+        }
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        .deposit-form {
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .deposit-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--tg-theme-hint-color, #e0e0e0);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .confirm-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        .history-item {
+            background: var(--tg-theme-secondary-bg-color, #f8f9fa);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🛡️ Accounts Shop</h2>
+        <p>Готовые аккаунты Telegram</p>
+    </div>
+    
+    <div class="balance-card">
+        <div>
+            <div style="font-size: 14px; color: var(--tg-theme-hint-color, #666);">💰 Баланс</div>
+            <div class="balance-amount" id="balance">0 ₽</div>
+        </div>
+        <button class="deposit-btn" onclick="showDepositForm()">💳 Пополнить</button>
+    </div>
+    
+    <div class="filter-bar" id="filterBar"></div>
+    
+    <div id="content">
+        <div class="loading">Загрузка аккаунтов...</div>
+    </div>
+    
+    <button class="support-btn" onclick="openSupport()">🆘 Связаться с поддержкой</button>
+    
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="loadAccounts()">🛒 Магазин</div>
+        <div class="nav-item" onclick="showHistory()">📦 История</div>
+        <div class="nav-item" onclick="loadProfile()">👤 Профиль</div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+        
+        let userId = tg.initDataUnsafe?.user?.id;
+        let botToken = "8647534268:AAGaQhbN0gY4vwy3Azox9UeGHr3BTnnB0ZI";
+        let apiUrl = `https://api.telegram.org/bot${botToken}`;
+        
+        let accounts = [];
+        let currentFilter = "all";
+        
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+        
+        async function callBot(method, data = {}) {
+            try {
+                const response = await fetch(`${apiUrl}/${method}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: userId,
+                        text: JSON.stringify({ ...data, user_id: userId })
+                    })
+                });
+                return await response.json();
+            } catch(e) {
+                console.error(e);
+                return { ok: false };
+            }
+        }
+        
+        async function loadAccounts() {
+            document.getElementById('content').innerHTML = '<div class="loading">Загрузка...</div>';
+            
+            try {
+                const response = await fetch(`https://aegisboostchiron-wq.github.io/shop/accounts.json?t=${Date.now()}`);
+                if (response.ok) {
+                    accounts = await response.json();
+                } else {
+                    accounts = [];
+                }
+            } catch(e) {
+                accounts = [];
+            }
+            
+            let countries = [...new Set(accounts.map(a => a.country))];
+            let filterHtml = '<button class="filter-btn active" onclick="filterAccounts(\'all\')">Все</button>';
+            for (let c of countries) {
+                filterHtml += `<button class="filter-btn" onclick="filterAccounts('${c}')">${c}</button>`;
+            }
+            document.getElementById('filterBar').innerHTML = filterHtml;
+            
+            let filtered = currentFilter === 'all' ? accounts : accounts.filter(a => a.country === currentFilter);
+            
+            if (filtered.length === 0) {
+                document.getElementById('content').innerHTML = '<div class="loading">📭 Аккаунтов пока нет</div>';
+                return;
+            }
+            
+            let html = '<div class="section-title">🛒 Доступные аккаунты</div>';
+            for (let acc of filtered) {
+                html += `
+                    <div class="account-card">
+                        <div class="account-country">🌍 ${acc.country}</div>
+                        <div class="account-phone">📱 ${acc.phone}</div>
+                        <div class="account-price">💰 ${acc.price} ₽</div>
+                        <button class="buy-btn" onclick="buyAccount(${acc.id}, ${acc.price})">Купить</button>
+                    </div>
+                `;
+            }
+            document.getElementById('content').innerHTML = html;
+        }
+        
+        function filterAccounts(country) {
+            currentFilter = country;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadAccounts();
+        }
+        
+        async function buyAccount(accountId, price) {
+            let balance = parseInt(document.getElementById('balance').innerText) || 0;
+            
+            if (balance < price) {
+                tg.showAlert(`❌ Недостаточно средств!\n💰 Ваш баланс: ${balance}₽\n💸 Нужно: ${price}₽\n\nПополните баланс минимально 70₽`);
+                return;
+            }
+            
+            tg.showConfirm(`Купить аккаунт за ${price}₽?`, async (confirmed) => {
+                if (confirmed) {
+                    let data = await callBot('sendMessage', { text: `buy_${accountId}` });
+                    if (data.ok) {
+                        tg.showAlert(`✅ Аккаунт куплен!\n\nСессия будет отправлена в бот.`);
+                        loadAccounts();
+                        loadBalance();
+                    } else {
+                        tg.showAlert('❌ Ошибка при покупке');
+                    }
+                }
+            });
+        }
+        
+        function showDepositForm() {
+            let name = prompt("💰 Введите ваше имя для идентификации платежа:", tg.initDataUnsafe?.user?.first_name || "");
+            if (!name) return;
+            
+            let amount = prompt("💸 Введите сумму пополнения (мин. 70₽):", "100");
+            if (!amount) return;
+            
+            amount = parseInt(amount);
+            if (amount < 70) {
+                tg.showAlert("❌ Минимальная сумма пополнения: 70₽");
+                return;
+            }
+            
+            tg.showConfirm(`💰 Пополнить баланс на ${amount}₽?\n\nИмя: ${name}`, async (confirmed) => {
+                if (confirmed) {
+                    let data = await callBot('sendMessage', { text: `deposit_${amount}_${name}` });
+                    if (data.ok) {
+                        tg.showAlert(`✅ Заявка отправлена!\nСумма: ${amount}₽\nИмя: ${name}\n\nОжидайте подтверждения.`);
+                    } else {
+                        tg.showAlert('❌ Ошибка при отправке заявки');
+                    }
+                }
+            });
+        }
+        
+        async function showHistory() {
+            document.getElementById('content').innerHTML = '<div class="loading">Загрузка...</div>';
+            let data = await callBot('sendMessage', { text: 'history' });
+            document.getElementById('content').innerHTML = '<div class="loading">📦 История покупок появится здесь</div>';
+        }
+        
+        async function loadProfile() {
+            document.getElementById('content').innerHTML = `
+                <div class="section-title">👤 Мой профиль</div>
+                <div class="account-card">
+                    <div>🆔 ID: ${userId || 'не указан'}</div>
+                    <div>👤 Username: @${tg.initDataUnsafe?.user?.username || 'не указан'}</div>
+                    <div>📅 Регистрация: ${new Date().toLocaleDateString()}</div>
+                </div>
+            `;
+        }
+        
+        async function loadBalance() {
+            let data = await callBot('sendMessage', { text: 'balance' });
+            if (data.ok && data.result) {
+                // В реальности баланс придет из бота
+            }
+        }
+        
+        function openSupport() {
+            tg.openTelegramLink('https://t.me/solomka_legends');
+        }
+        
+        loadAccounts();
+        loadBalance();
+    </script>
+</body>
+</html>
